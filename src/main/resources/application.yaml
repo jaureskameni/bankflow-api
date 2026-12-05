@@ -1,0 +1,21 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: bankflow-api
+
+  liquibase:
+    change-log: classpath:liquibase/changelog/change/master.yaml
+
+  jpa:
+    properties:
+      hibernate:
+        type:
+          preferred_uuid_jdbc_type: VARCHAR
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/bankflow_db}
+    username: ${DB_USERNAME:bankflow_user}
+    password: ${DB_PASSWORD:bankflow_dev_password}
+    driver-class-name: org.postgresql.Driver

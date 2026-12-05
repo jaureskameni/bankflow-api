@@ -1,0 +1,143 @@
+databaseChangeLog:
+  - changeSet:
+      id: BANKFLOW-1
+      author: kameni.nguematcha
+      comment: Création de la table des clients
+      changes:
+        - createTable:
+            tableName: t_customer
+            columns:
+              - column:
+                  name: c_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_t_customer
+                    nullable: false
+              - column:
+                  name: c_first_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: c_last_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: c_email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: c_phone_number
+                  type: VARCHAR(19)
+              - column:
+                  name: c_created_at
+                  type: TIMESTAMP WITHOUT TIME ZONE
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: t_customer
+            columnNames: c_email
+            constraintName: uk_t_customer_email
+        - addUniqueConstraint:
+            tableName: t_customer
+            columnNames: c_phone_number
+            constraintName: uk_t_customer_phone_number
+
+  - changeSet:
+      id: BANKFLOW-2
+      author: kameni.nguematcha
+      comment: Ajout du statut client et de son historique
+      changes:
+        - addColumn:
+            tableName: t_customer
+            columns:
+              - column:
+                  name: c_status
+                  type: VARCHAR(32)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: t_customer_history
+            columns:
+              - column:
+                  name: c_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_t_customer_history
+                    nullable: false
+              - column:
+                  name: c_customer_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: c_status
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: c_created_at
+                  type: TIMESTAMP WITHOUT TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: t_customer_history
+            baseColumnNames: c_customer_id
+            referencedTableName: t_customer
+            referencedColumnNames: c_id
+            constraintName: fk_t_customer_history_customer
+            onDelete: CASCADE
+
+  - changeSet:
+      id: BANKFLOW-3
+      author: kameni.nguematcha
+      comment: Ajout de la suppression logique et du verrouillage optimiste des clients
+      changes:
+        - addColumn:
+            tableName: t_customer
+            columns:
+              - column:
+                  name: c_version
+                  type: BIGINT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: c_delete
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: BANKFLOW-4
+      author: kameni.nguematcha
+      comment: Stockage des identifiants UUID en VARCHAR(36)
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: t_customer_history
+            constraintName: fk_t_customer_history_customer
+        - modifyDataType:
+            tableName: t_customer
+            columnName: c_id
+            newDataType: VARCHAR(36)
+        - modifyDataType:
+            tableName: t_customer_history
+            columnName: c_id
+            newDataType: VARCHAR(36)
+        - modifyDataType:
+            tableName: t_customer_history
+            columnName: c_customer_id
+            newDataType: VARCHAR(36)
+        - addForeignKeyConstraint:
+            baseTableName: t_customer_history
+            baseColumnNames: c_customer_id
+            referencedTableName: t_customer
+            referencedColumnNames: c_id
+            constraintName: fk_t_customer_history_customer
+            onDelete: CASCADE

@@ -1,0 +1,264 @@
+openapi: 3.1.0
+
+info:
+  title: Bankflow API
+  description: Bankflow API
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8081
+    description: Local server for development and testing
+
+tags:
+  - name: Customer
+    description: Operations related to customers
+
+paths:
+  /customer:
+    post:
+      tags:
+        - Customer
+      summary: Register a new customer
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerCreationDTO'
+      responses:
+        '201':
+          description: Customer registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreationResponseDTO'
+        '400':
+          description: BANK_FLOW_400_001
+        '409':
+          description: BANK_FLOW_409_001 || BANK_FLOW_409_002
+    get:
+        tags:
+            - Customer
+        summary: Retrieve all customers
+        operationId: getAllCustomers
+        parameters:
+          - name: page
+            in: query
+            description: Page number for pagination (default is 0)
+            required: false
+            schema:
+              type: integer
+              default: 0
+          - name: size
+            in: query
+            description: Number of customers per index (default is 10)
+            required: false
+            schema:
+              type: integer
+              default: 10
+        responses:
+            '200':
+              description: List of customers retrieved successfully
+              content:
+                application/json:
+                  schema:
+                      $ref: '#/components/schemas/CustomerPaginationDTO'
+  /customer/{customerId}:
+    get:
+      tags:
+        - Customer
+      summary: Retrieve a customer by ID
+      operationId: getCustomerById
+      parameters:
+        - name: customerId
+          in: path
+          description: ID of the customer to retrieve
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Customer retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerDTO'
+        '404':
+          description: BANK_FLOW_404_001
+    put:
+      tags:
+        - Customer
+      summary: Update a customer by ID
+      operationId: updateCustomer
+      parameters:
+        - name: customerId
+          in: path
+          description: ID of the customer to update
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCustomerDTO"
+      responses:
+        '204':
+          description: Customer updated successfully
+        '404':
+          description: BANK_FLOW_404_001
+
+  /customer/{customerId}/deactivate:
+    get:
+      tags:
+        - Customer
+      summary: Deactivate a customer by ID
+      operationId: deactivateCustomer
+      parameters:
+        - name: customerId
+          in: path
+          description: ID of the customer to deactivate
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Customer deactivated successfully
+        '404':
+          description: BANK_FLOW_404_001
+components:
+  schemas:
+    CustomerCreationDTO:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - phoneNumber
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        lastName:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        email:
+          type: string
+          format: email
+        phoneNumber:
+          $ref: '#/components/schemas/PhoneNumberDTO'
+    UpdateCustomerDTO:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - phoneNumber
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        lastName:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        email:
+          type: string
+          format: email
+        phoneNumber:
+          $ref: '#/components/schemas/PhoneNumberDTO'
+    CustomerPaginationDTO:
+      required:
+        - totalElements
+        - totalPages
+        - Customers
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        Customers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerDTO'
+    CustomerDTO:
+      type: object
+      required:
+        - id
+        - firstName
+        - lastName
+        - phoneNumber
+        - createdAt
+        - status
+        - historyList
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        lastName:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        email:
+          type: string
+          format: email
+        createdAt:
+          type: string
+          format: date-time
+        phoneNumber:
+          $ref: '#/components/schemas/PhoneNumberDTO'
+        status:
+          type: string
+        historyList:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerHistoryDTO'
+    CustomerHistoryDTO:
+      type: object
+      required:
+        - id
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    PhoneNumberDTO:
+      type: object
+      required:
+        - number
+        - countryCode
+      properties:
+        countryCode:
+          type: string
+          minLength: 2
+          pattern: '^\+[0-9]+$'
+        number:
+          type: string
+          minLength: 9
+          pattern: '^[0-9]+$'
+
+    CreationResponseDTO:
+      type: object
+      properties:
+        newId:
+          type: string
+          format: uuid
